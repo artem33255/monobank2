@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<title>Мої банки Monobank</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #111;
+    color: #fff;
+    padding: 20px;
+  }
+  button {
+    padding: 10px 16px;
+    font-size: 16px;
+    cursor: pointer;
+    margin-bottom: 20px;
+  }
+  .jar {
+    padding: 12px;
+    border-bottom: 1px solid #333;
+  }
+  .title {
+    font-size: 18px;
+  }
+  .balance {
+    font-size: 22px;
+    font-weight: bold;
+    color: #00ff99;
+  }
+</style>
+</head>
+<body>
+
+<h2>💰 Банки накопичення</h2>
+<button onclick="loadJars()">🔄 Оновити</button>
+
+<div id="jars">Натисни «Оновити»</div>
+
+<script>
+const TOKEN = "uXY879i8mrYno-w6zdZXTTFyy1MYiSBC3bevbjW0n2qA"
+
+function formatBalance(balance) {
+  const грн = Math.floor(balance / 100);
+  if (грн >= 1000) {
+    return (грн / 1000).toFixed(грн % 1000 === 0 ? 0 : 1) + "k грн";
+  }
+  return грн.toLocaleString("uk-UA") + " грн";
+}
+
+async function loadJars() {
+  const jarsDiv = document.getElementById("jars");
+  jarsDiv.innerHTML = "⏳ Завантаження...";
+
+  try {
+    const res = await fetch("https://api.monobank.ua/personal/client-info", {
+      headers: { "X-Token": TOKEN }
+    });
+
+    const data = await res.json();
+
+    jarsDiv.innerHTML = "";
+
+    data.jars.forEach(jar => {
+      const div = document.createElement("div");
+      div.className = "jar";
+      div.innerHTML = `
+        <div class="title">${jar.title}</div>
+        <div class="balance">${formatBalance(jar.balance)}</div>
+      `;
+      jarsDiv.appendChild(div);
+    });
+
+  } catch (e) {
+    jarsDiv.innerHTML = "❌ Помилка завантаження";
+  }
+}
+</script>
+
+</body>
+</html>
+	◦	
